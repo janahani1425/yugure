@@ -11,7 +11,7 @@
 
   const STATUS = {
     listening: ['ok', 'تسمع موسيقاك الحين، والطبيعة ترقص 🎶'],
-    quiet: ['warn', 'تنتظر موسيقى… شغّلي أغنية'],
+    quiet: ['warn', 'بانتظار أي أغنية 🎶'],
     off: ['', 'السماع مقفل'],
     denied: ['bad', 'ما فيه صلاحية للصوت'],
     error: ['bad', 'ما قدرت تسمع الصوت، بتحاول مرة ثانية'],
@@ -31,7 +31,7 @@
     { title: '⚙️ عام', rows: [
       { toggle: 'paused', label: 'إيقاف الحركة مؤقتًا' },
       { toggle: 'openAtLogin', label: 'التشغيل مع بداية الجهاز', needsPackaged: true },
-    ], hint: 'تقدرين تفتحين هالنافذة أي وقت: افتحي Yugure من Launchpad أو Applications.' },
+    ], hint: 'هالنافذة تنفتح أي وقت بفتح Yugure من Launchpad أو Applications.' },
   ];
 
   const main = document.getElementById('main');
@@ -45,7 +45,7 @@
       if (sec.music) {
         const [cls, text] = STATUS[state.musicStatus] || STATUS.off;
         const st = el('div', { className: 'status' }, [el('span', { className: 'dot ' + cls }), el('span', { textContent: text })]);
-        if (state.musicStatus === 'denied') st.append(el('button', { className: 'link', textContent: 'افتحي الإعدادات', onclick: () => api.openPrivacy() }));
+        if (state.musicStatus === 'denied') st.append(el('button', { className: 'link', textContent: 'فتح الإعدادات', onclick: () => api.openPrivacy() }));
         box.append(st);
       }
       if (sec.seg) {

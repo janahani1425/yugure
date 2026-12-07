@@ -177,7 +177,7 @@ function buildMenu() {
     { label: 'الإعدادات…', click: openSettings },
     { type: 'separator' },
     { label: MUSIC_LABEL[status] || MUSIC_LABEL.off, enabled: false },
-    ...(status === 'denied' ? [{ label: 'افتحي إعدادات الصلاحية…', click: openPrivacy }] : []),
+    ...(status === 'denied' ? [{ label: 'فتح إعدادات الصلاحية…', click: openPrivacy }] : []),
     { label: 'ترقص على موسيقاي', type: 'checkbox', checked: !!settings.music, click: m => set('music', m.checked) },
     { label: 'رقصة تجريبية (بدون موسيقى)', type: 'checkbox', checked: demoDance, click: m => setDemo(m.checked) },
     { type: 'separator' },
