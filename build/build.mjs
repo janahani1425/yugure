@@ -13,7 +13,7 @@ const [out] = await packager({
   dir: root, name: 'Yugure', platform: 'darwin', arch: 'arm64', out: join(root, 'dist'), overwrite: true,
   appBundleId: 'com.yugure.wallpaper', appCategoryType: 'public.app-category.entertainment',
   icon: join(root, 'build', 'icon.icns'), asar: false, prune: true,
-  ignore: [/^\/dist($|\/)/, /^\/build($|\/)/, /^\/\.claude($|\/)/, /^\/test\.html$/, /draft/, /\.log$/],
+  ignore: [/^\/dist($|\/)/, /^\/build($|\/)/, /^\/docs($|\/)/, /^\/drafts($|\/)/, /^\/\.claude($|\/)/, /^\/\.git($|\/)/, /^\/test\.html$/, /\.md$/, /\.log$/],
   extendInfo: {
     LSUIElement: true,
     NSAudioCaptureUsageDescription: 'Yugure listens to the music your Mac plays so the sakura petals can dance to the beat. Nothing is recorded or saved.',

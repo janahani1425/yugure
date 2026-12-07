@@ -19,12 +19,15 @@
 - 🔋 **Light on battery:** about 12 frames a second (30 while dancing), and it stops completely when the screen is locked.
 - ⚙️ **A settings window:** open Yugure from Launchpad to change the sky, the sakura, the weather and the music.
 
-## Requirements
+## Download ⬇️
 
-- A Mac with Apple Silicon (M1 or newer) on macOS 14.2 or newer.
-- [Node.js](https://nodejs.org) 20 or newer, to build it.
+**[Download the latest Yugure for Mac](https://github.com/janahani1425/yugure/releases/latest)**: open the zip, drag **Yugure.app** into **Applications**, and open it. The first time, macOS may ask you to allow it in **System Settings → Privacy & Security → Open Anyway** (the release page has the full steps).
 
-## Build and install
+Needs a Mac with Apple Silicon (M1 or newer) on macOS 14.2 or newer.
+
+## Build it yourself
+
+You'll need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
 git clone https://github.com/janahani1425/yugure.git ~/Documents/Yugure
@@ -60,6 +63,8 @@ Plain Electron, HTML and JavaScript with no frameworks. Everything is drawn in c
 ## بالعربي
 
 **Yugure** خلفية حيّة لجهاز الماك بستايل البكسل آرت: غروب، شجرة ساكورا، بحيرة فيها سمك كوي، وطبيعة ترقص على موسيقاك.
+
+**[⬇️ نزّلي Yugure للماك من هنا](https://github.com/janahani1425/yugure/releases/latest)**: افتحي الملف، واسحبي التطبيق لمجلد Applications، وافتحيه. خطوات التثبيت كاملة بالعربي موجودة في صفحة التنزيل.
 
 - السما تتغيّر مع وقتك الحقيقي: شروق، نهار، غروب، وليل فيه قمر ونجوم.
 - الساكورا تتفتح الصبح وتقفل بالليل.
