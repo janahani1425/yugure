@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Yugure</title>
+<style>
+  :root {
+    --bg: #231a33; --card: #2f2445; --line: #3e3158; --text: #f7eaf0; --muted: #bba9c6;
+    --accent: #ff9eb5; --accent-ink: #3a1830; --sun: #ffd08a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, "SF Arabic", "Geeza Pro", sans-serif; -webkit-user-select: none; user-select: none; }
+  header {
+    -webkit-app-region: drag; padding: 40px 22px 22px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #3e4e80 0%, #6c5e96 35%, #c27a98 70%, #f09a84 100%);
+  }
+  header::after { /* a little pixel sun on the horizon */
+    content: ""; position: absolute; left: 34px; bottom: -14px; width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6e0 0 45%, #ffd9a0 46% 60%, transparent 61%);
+    box-shadow: 0 0 40px 16px rgba(255, 214, 150, .55);
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
+  header p { margin: 2px 0 0; color: #ffe9f0; opacity: .9; font-size: 13px; }
+  main { padding: 14px 16px 8px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  .hint { color: var(--muted); font-size: 12px; margin: 6px 2px 0; }
+  .seg { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 3px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 6px 4px; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .switch { width: 42px; height: 24px; border-radius: 12px; background: #4a3d63; position: relative; border: 0; cursor: pointer; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: right .15s; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { right: 21px; }
+  .switch:disabled { opacity: .4; cursor: default; }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #7d6c94; flex: none; }
+  .dot.ok { background: #8be0a4; box-shadow: 0 0 8px #8be0a4; }
+  .dot.warn { background: var(--sun); }
+  .dot.bad { background: #ff7a8a; }
+  .link { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 0; text-decoration: underline; }
+  footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 18px 18px; color: var(--muted); font-size: 12px; }
+  .quit { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .quit:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yugure 🌸</h1>
+  <p>خلفيتك الحيّة: غروب، ساكورا، وموسيقى</p>
+</header>
+<main id="main"></main>
+<footer>
+  <span id="ver"></span>
+  <button class="quit" id="quit">إنهاء Yugure</button>
+</footer>
+<script src="settings.js"></script>
+</body>
+</html>

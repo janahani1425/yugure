@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yugure مسودة ٢</title>
+<style>
+:root{--bg:#1d1726;--fg:#f6e9ef;--muted:#c9b3c4;--accent:#ff9eb5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Arabic","Geeza Pro",sans-serif;padding:24px 16px 48px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+p.sub{color:var(--muted);margin:0 0 18px;font-size:14px;line-height:1.6}
+canvas{display:block;width:100%;aspect-ratio:16/10;border-radius:12px;background:#e89a86;image-rendering:pixelated;cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Yugure · مسودة ٣ 🌅</h1>
+  <p class="sub">البحيرة صارت أكبر وتعكس الجبل والسما، والساكورا تتفتح وتقفل. حرّكي الماوس بسرعة فوق المنظر عشان تهب ريح 🌬️</p>
+  <canvas id="c"></canvas>
+</div>
+<script>
+const W=480,H=300,HOR=0.665,BASEY=Math.round(HOR*H),SUNX=0.8*W,SUNY=0.64*H;
+const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+function grad(st,t){t=clamp(t,0,1);for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[a,ca]=st[i-1],[b,cb]=st[i];return mix(ca,cb,(t-a)/(b-a))}return st[st.length-1][1]}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-0.5),bay=(x,y)=>BAY[(y&3)*4+(x&3)];
+const qz=(c,x,y,s=8)=>{const b=bay(x,y)*s;return[clamp(Math.round((c[0]+b)/s)*s,0,255),clamp(Math.round((c[1]+b)/s)*s,0,255),clamp(Math.round((c[2]+b)/s)*s,0,255)]};
+function hash(x,y,s){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function vn(x,y,p,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);let x0=xi,x1=xi+1;if(p){x0=((x0%p)+p)%p;x1=((x1%p)+p)%p}
+  return lerp(lerp(hash(x0,yi,s),hash(x1,yi,s),u),lerp(hash(x0,yi+1,s),hash(x1,yi+1,s),u),v)}
+function fbm(x,y,p,s,o=5){let t=0,a=0.5,f=1,n=0;for(let i=0;i<o;i++){t+=a*vn(x*f,y*f,p?p*f:0,s+i*17);n+=a;a*=0.5;f*=2}return t/n}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const put=(d,i,c,a=255)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=a};
+function glowAt(x,y){const dx=(x-SUNX)/W*1.5,dy=(y-SUNY)/H,d2=dx*dx+dy*dy,ang=Math.atan2(dy,dx);
+  const ray=Math.pow(0.5+0.5*Math.sin(ang*13+Math.sin(ang*4)*2),8)*Math.exp(-Math.sqrt(d2)*3.5)*0.35;
+  return Math.exp(-d2*9)*0.7+Math.exp(-d2*90)*0.6+ray}
+
+// ---------- sky ----------
+const SKY=[[0,[62,78,128]],[0.3,[94,96,148]],[0.55,[172,118,152]],[0.75,[234,146,132]],[0.9,[255,184,134]],[1,[255,212,150]]];
+const sky=mk(W,H);{const c=sky.getContext('2d'),im=c.createImageData(W,H),d=im.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let col=grad(SKY,y/H/HOR);col=mix(col,[255,214,156],Math.min(1,glowAt(x,y)*0.6));
+    const sd=Math.hypot(x-SUNX,y-SUNY);if(sd<8.5)col=[255,248,228];else if(sd<10.5)col=[255,232,190];
+    put(d,(y*W+x)*4,sd<10.5?col:qz(col,x,y,8))}c.putImageData(im,0,0)}
+
+// ---------- clouds (tileable texture, scrolls) ----------
+const CW=W*2,CH=Math.round(H*0.64),CP=10;
+const D=(x,y)=>fbm(x/CW*CP,y/CH*4.2,CP,3,6);
+const clouds=mk(CW,CH);{const c=clouds.getContext('2d'),im=c.createImageData(CW,CH),d=im.data,ldx=0.35*5,ldy=0.94*5;
+  for(let y=0;y<CH;y++){const ny=y/H,k=clamp(ny/0.6,0,1),th=0.5+Math.max(0,ny-0.42)*1.5;
+    const T=[mix([92,76,126],[150,84,106],k),mix([162,102,142],[222,118,110],k),mix([216,136,148],[250,158,120],k),mix([246,184,172],[255,210,154],k)];
+    for(let x=0;x<CW;x++){const dn=D(x,y),m=dn-th;if(m<0)continue;
+      const l=dn-D(x+ldx,y+ldy),t=1.1+l*40-Math.max(0,m-0.08)*4,tone=clamp(Math.floor(t+bay(x,y)*0.9),0,3);
+      put(d,(y*CW+x)*4,T[tone])}}c.putImageData(im,0,0)}
+
+// ---------- sun glow overlay ----------
+const glow=mk(W,H);{const c=glow.getContext('2d'),im=c.createImageData(W,H),d=im.data;
+  for(let y=0;y<BASEY;y++)for(let x=0;x<W;x++){const lv=clamp(Math.floor(Math.min(1,glowAt(x,y))*5+bay(x,y)),0,4);if(lv)put(d,(y*W+x)*4,[255,216,162],lv*28)}
+  c.putImageData(im,0,0)}
+
+// ---------- land ----------
+const R=rng(42);
+const PX=0.37*W,PY=0.35*H,LF=0.0*W,RF=0.74*W;
+const mr=[],f1=[],f2=[],mid=[],ft=[],snow=[];
+for(let x=0;x<W;x++){const t=x<PX?(PX-x)/(PX-LF):(x-PX)/(RF-PX);
+  mr[x]=PY+(BASEY-PY)*Math.pow(clamp(t,0,1.2),0.78)+(fbm(x*0.04,0.5,0,11,4)-0.5)*18*t+(fbm(x*0.2,0.5,0,12,3)-0.5)*5*t;
+  f1[x]=BASEY-4-fbm(x*0.015,3.3,0,5,4)*24;f2[x]=BASEY-1-fbm(x*0.03,8.1,0,6,4)*13;
+  mid[x]=0.715*H-fbm(x*0.025,1.7,0,9,4)*12+(x/W>0.42?(x/W-0.42)*140:0);
+  ft[x]=Math.round(0.726*H+Math.sin(x*0.018)*2);snow[x]=PY+0.085*H+(fbm(x*0.08,7,0,13,4)-0.5)*18}
+const FIELD=[[0,[240,168,106]],[0.35,[222,142,90]],[0.7,[176,102,80]],[1,[118,70,78]]];
+const LX=0.5*W,LY=0.79*H,LRX=0.19*W,LRY=0.048*H;
+const lakeMask=mk(W,H),lakeBuf=mk(W,H),lmIm=lakeMask.getContext('2d').createImageData(W,H),lmd=lmIm.data;let LX0=W,LX1=0,LY0=H,LY1=0;
+const land=mk(W,H);{const c=land.getContext('2d'),im=c.createImageData(W,H),d=im.data;
+  for(let y=Math.floor(PY-4);y<H;y++)for(let x=0;x<W;x++){let col=null,s=8;
+    if(y>=ft[x]){const ex=(x-LX)/LRX,ey=(y-LY)/LRY,e=ex*ex+ey*ey;
+      const en=e+(fbm(x*0.12,y*0.4,0,55,3)-0.5)*0.35;
+      if(en<1){if(en>0.84)col=ey<0?[150,96,108]:[232,176,132];else{col=[170,150,190];lmd[(y*W+x)*4+3]=255;LX0=Math.min(LX0,x);LX1=Math.max(LX1,x);LY0=Math.min(LY0,y);LY1=Math.max(LY1,y)}}
+      else{const fy=(y-ft[x])/(H-ft[x]),n=fbm(x*0.09,y*0.3,0,41,4);col=grad(FIELD,fy);col=mix(col,n>0.5?[255,214,152]:[110,66,70],Math.abs(n-0.5)*1.5);s=10}}
+    else if(x<0.62*W&&y>=mid[x]){const h=(y-mid[x])/12;col=y-mid[x]<1.2?[200,124,112]:mix([150,88,92],[122,72,84],clamp(h,0,1))}
+    else if(y>=BASEY){const vy=(y-BASEY)/(ft[x]-BASEY+0.01),sv=fbm(x*0.03,y*0.5,0,31,4);col=mix([240,158,124],[212,126,100],vy);
+      if(sv>0.57)col=mix(col,[255,208,170],0.8);else if(sv<0.4)col=mix(col,[162,98,106],0.5);
+      if(Math.abs(x-SUNX)<28*(1-vy*0.5)&&sv>0.46)col=[255,234,188]}
+    else if(y>=mr[x]){const tt=clamp((y-PY)/(BASEY-PY),0,1),sp=(fbm(y*0.04,3,0,14,4)-0.5)*44*tt,lit=(x-PX)>sp;
+      const u=lit?x-(y-PY)*0.75:x+(y-PY)*0.75,rr=fbm(u*0.11,y*0.018,0,21,4),rg=1-Math.abs(rr*2-1),crease=rg>0.8;
+      const isSnow=y<snow[x]||(rg>0.86&&y<snow[x]+14);
+      col=isSnow?(lit?[255,212,214]:[168,164,206]):(lit?[164,100,136]:[78,68,116]);
+      if(crease)col=lit?mix(col,[96,70,118],0.6):mix(col,[150,120,170],0.5);else if(lit&&rg<0.25)col=mix(col,[236,170,170],0.35);
+      if(lit&&y-mr[x]<1.5)col=[255,230,222];
+      col=mix(col,[214,146,152],Math.pow(tt,1.6)*0.3)}
+    else if(x>0.48*W&&y>=f2[x])col=y-f2[x]<1.2?[214,148,150]:[170,108,130];
+    else if(y>=f1[x])col=y-f1[x]<1.2?[236,170,166]:[206,142,156];
+    if(col)put(d,(y*W+x)*4,qz(col,x,y,s))}
+  c.putImageData(im,0,0);lakeMask.getContext('2d').putImageData(lmIm,0,0);
+  // conifers on the mid hill
+  c.fillStyle=css([84,54,74]);for(let i=0;i<9;i++){const x=Math.round(0.1*W+R()*0.26*W),h=5+Math.round(R()*8),by=Math.round(mid[x])+2;
+    for(let k=0;k<h;k++){const w=Math.max(1,Math.round((k/h)*h*0.4));c.fillRect(x-(w>>1),by-h+k,w,1)}}
+  // static wildflowers
+  for(let i=0;i<260;i++){const x=Math.round(R()*W),y=Math.round(ft[x]+3+(H-ft[x]-3)*Math.sqrt(R()));const ex=(x-LX)/LRX,ey=(y-LY)/LRY;if(ex*ex+ey*ey<1.3)continue;
+    c.fillStyle=css(R()<0.5?[176,128,222]:[214,172,246]);c.fillRect(x,y,1,1);if(R()<0.35&&y>0.85*H){c.fillRect(x-1,y,1,1);c.fillRect(x+1,y,1,1);c.fillRect(x,y-1,1,1)}}
+}
+
+// ---------- sakura tree ----------
+const BR=[],TIPS=[];
+function grow(x,y,a,len,w,dp){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;BR.push([x,y,x2,y2,w,dp]);if(dp>=2)TIPS.push([x2,y2,dp]);
+  if(dp>=6||len<5)return;const n=dp<1?2:(R()<0.45?3:2);
+  for(let i=0;i<n;i++){let na=a+(i-(n-1)/2)*(0.42+R()*0.3)+(R()-0.5)*0.25;na=lerp(na,-Math.PI/2,0.12);grow(x2,y2,na,len*(0.66+R()*0.14),Math.max(1,w*0.66),dp+1)}}
+grow(0.05*W,H+4,-Math.PI/2-0.05,0.23*H,10,0);
+{const c=land.getContext('2d');const disc=(x,y,r,col)=>{c.fillStyle=col;const ri=Math.ceil(r);for(let dy=-ri;dy<=ri;dy++){const w=Math.sqrt(Math.max(0,r*r-dy*dy));if(w<0.4)continue;c.fillRect(Math.round(x-w),Math.round(y)+dy,Math.max(1,Math.round(2*w)),1)}};
+  for(const[x0,y0,x1,y1,w]of BR){const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),y=lerp(y0,y1,i/n);disc(x,y,w/2,css([66,40,56]));if(w>=3)disc(x+w*0.22,y,w*0.2,css([112,70,84]))}}}
+const canopy=mk(W,H),CPX=[],BUDS=[];let CB=[0,0,W,H];{const F=new Float32Array(W*H);let x0=W,x1=0,y0=H,y1=0;
+  for(const[tx,ty,dp]of TIPS){if(dp<3||R()<0.15)continue;for(let k=0;k<1;k++){const cx=tx+(R()-0.5)*6,cy=ty+(R()-0.5)*4,r=dp<5?4+R()*4:5+R()*5;BUDS.push([clamp(Math.round(cx),0,W-2),clamp(Math.round(cy),0,H-2)]);
+    for(let y=Math.max(0,cy-r|0);y<=Math.min(H-1,cy+r);y++)for(let x=Math.max(0,cx-r|0);x<=Math.min(W-1,cx+r);x++){const f=1-Math.hypot(x-cx,y-cy)/r;if(f>0){const i=y*W+x;F[i]=Math.min(1.4,F[i]+f);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}}}
+  const dens=(x,y)=>{x=clamp(Math.round(x),0,W-1);y=clamp(Math.round(y),0,H-1);return F[y*W+x]+(fbm(x*0.16,y*0.16,0,77,4)-0.5)*1.3};
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dn=dens(x,y);if(dn<0.5)continue;const l=dn-dens(x+3,y-1),t=1.25+l*3.5-Math.max(0,dn-1)*1.2;
+    CPX.push(y*W+x,clamp(Math.floor(t+bay(x,y)*0.9),0,3),1.08-Math.min(1,F[y*W+x])*0.7+(fbm(x*0.3,y*0.3,0,88,3)-0.5)*0.35)}
+  CB=[x0,y0,x1-x0+3,y1-y0+3]}
+const cctx=canopy.getContext('2d'),cim=cctx.createImageData(W,H),TC=[[186,94,140],[234,144,180],[250,186,208],[255,228,236]],BUD=[200,82,132],BLO=[222,112,160];
+function drawCanopy(b){const d=cim.data;for(let k=0;k<CPX.length;k+=3){const i=CPX[k]*4,th=CPX[k+2];if(th<b)put(d,i,b-th<0.06?BLO:TC[CPX[k+1]]);else d[i+3]=0}
+  for(const[x,y]of BUDS)for(const o of[0,1,W]){const i=(y*W+x+o)*4;if(d[i+3]===0)put(d,i,BUD)}
+  cctx.putImageData(cim,0,0,CB[0],CB[1],CB[2],CB[3])}
+function spawn(p){if(R()<0.75){const b=BUDS[R()*BUDS.length|0];p.x=b[0]+(R()-0.5)*8;p.y=b[1]+(R()-0.5)*6}else{p.x=-2;p.y=R()*H*0.8}}
+
+// ---------- animated bits ----------
+const GP=[[246,196,128],[232,170,104],[255,214,150],[214,142,92],[238,182,116]];
+const grass=[];{const r=rng(9);for(let i=0;i<520;i++){const x=r()*(W+8)-4,y=0.745*H+r()*0.29*H,f=r()<0.12,dk=Math.max(0,(y/H-0.86)*3)*0.5;
+  const c=mix(GP[r()*GP.length|0],[112,66,72],dk),gx=(x-LX)/LRX,gy=(y-LY)/LRY;if(gx*gx+gy*gy<1.15)continue;grass.push({x,y,h:(4+r()*11)*(0.4+(y/H-0.74)*3.2),c,tip:mix(c,[255,232,180],0.5),f,fc:r()<0.5?[180,132,226]:[220,180,250],ph:r()*6})}
+  grass.sort((a,b)=>a.y-b.y)}
+const PC=[[255,198,216],[246,160,190],[255,232,240]];
+const petals=[];{for(let i=0;i<120;i++)petals.push({x:R()*W,y:R()*H,ph:R()*6,c:PC[i%3]})}
+const birds=[[0.68*W,0.24*H,0],[0.715*W,0.27*H,1.7],[0.65*W,0.285*H,3.1]];
+
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+let wind=0,mx=-1,my=0,t=0,last=0;
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(mx>=0)wind=Math.min(1.6,wind+Math.hypot(x-mx,y-my)*5);mx=x;my=y});
+cv.addEventListener('pointerleave',()=>mx=-1);
+function px(x,y,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),1,1)}
+function frame(now){const dt=Math.min(0.1,(now-(last||now))/1000);last=now;t+=dt;wind*=Math.exp(-dt*1.4);const bloom=0.74+0.43*Math.sin(t*Math.PI*2/24+Math.PI/2);
+  g.drawImage(sky,0,0);
+  const off=Math.round((t*2.2)%CW);g.drawImage(clouds,-off,0);g.drawImage(clouds,CW-off,0);
+  for(const[bx,by,ph]of birds){const x=Math.round(((bx-t*4)%(W+40)+W+40)%(W+40)-20),y=Math.round(by+Math.sin(t*0.7+ph)*2),up=Math.sin(t*7+ph)>0,bc=css([74,56,92]);
+    px(x,y,bc);if(up){px(x-1,y-1,bc);px(x-2,y-2,bc);px(x+1,y-1,bc);px(x+2,y-2,bc)}else{px(x-1,y,bc);px(x-2,y+1,bc);px(x+1,y,bc);px(x+2,y+1,bc)}}
+  g.drawImage(glow,0,0);g.drawImage(land,0,0);
+  for(let i=0;i<10;i++){if(Math.sin(t*3+i*2.3)>0.6)px(SUNX-22+((i*37)%44),BASEY+2+((i*13)%14),css([255,246,220]))}
+  {const lb=lakeBuf.getContext('2d'),bx=LX0-2,bw=LX1-LX0+5,bh=LY1-LY0+1;lb.clearRect(bx,LY0,bw,bh);
+    for(let y=LY0;y<=LY1;y++){const dd=y-LY0+1,sy=Math.round(LY0-1-dd*3.9);if(sy<0)continue;const wob=Math.round(Math.sin(t*2.2+y*0.8)*Math.min(2,dd*0.15));lb.drawImage(cv,bx+wob,sy,bw,1,bx,y,bw,1)}
+    lb.fillStyle='rgba(110,120,190,0.2)';lb.fillRect(bx,LY0,bw,bh);lb.globalCompositeOperation='destination-in';lb.drawImage(lakeMask,0,0);lb.globalCompositeOperation='source-over';g.drawImage(lakeBuf,0,0)}
+  g.fillStyle=css([255,238,246]);for(let i=0;i<7;i++)g.fillRect(Math.round(LX-60+i*20+Math.sin(t*0.9+i)*5),Math.round(LY-LRY*0.2+((i*5)%3)*4),3+(i%2)*2,1);
+  for(const b of grass){const lean=Math.sin(t*1.4+b.x*0.05+b.ph)*0.22+Math.sin(t*0.6-b.x*0.012)*0.12+wind*0.9,n=Math.ceil(b.h);
+    for(let k=0;k<n;k++){const f=k/n;px(b.x+lean*b.h*0.6*f*f,b.y-k,css(b.f?[150,96,72]:(k>=n-2?b.tip:b.c)))}
+    if(b.f){const tx=b.x+lean*b.h*0.6,ty=b.y-n,fc=css(b.fc);px(tx,ty,fc);px(tx-1,ty,fc);px(tx+1,ty,fc);px(tx,ty-1,fc)}}
+  drawCanopy(bloom);g.drawImage(canopy,Math.round(Math.sin(t*0.8)*0.6+wind*1.5),0);
+  const act=Math.round(25+95*clamp((bloom-0.35)/0.75,0,1));
+  for(let pi=0;pi<petals.length;pi++){const p=petals[pi];if(p.x<-50){if(pi<act)spawn(p);else continue}
+    p.x+=(10+wind*70+Math.sin(t*1.3+p.ph)*6)*dt;p.y+=(9+Math.sin(p.ph)*4+Math.sin(t*2+p.ph)*3)*dt;
+    if(p.x>W+2||p.y>H+2){if(pi<act)spawn(p);else{p.x=-99;continue}}
+    const fl=Math.sin(t*3+p.ph*3);g.fillStyle=css(p.c);g.fillRect(Math.round(p.x),Math.round(p.y),fl>0?2:1,fl>0?1:2)}
+}
+let ld=0;function loop(now){requestAnimationFrame(loop);if(now-ld<40)return;ld=now;frame(now)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>

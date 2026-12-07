@@ -1,0 +1,22 @@
+{
+  "name": "yugure",
+  "productName": "Yugure",
+  "version": "1.1.0",
+  "description": "A living pixel-art sunset wallpaper with a sakura tree",
+  "main": "boot.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "node build/build.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.5.0"
+  },
+  "author": "Jana Hani Soqati",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/janahani1425/yugure.git"
+  }
+}

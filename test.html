@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Yugure test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e89a86}canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+#hud{position:fixed;left:8px;bottom:8px;font:12px -apple-system,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:6px}</style></head>
+<body><canvas id="c"></canvas><div id="hud"></div><script src="scene.js"></script><script>
+// Dev test page: 0-9 = hour (0=midnight … 9=9pm style map below), D = demo dance, R = rain, S = snow, G = golden bird, B = bloom demo
+const q=new URLSearchParams(location.search);
+const s=Yugure.start(document.getElementById('c'),{skyMode:'time',bloomMode:q.get('bloom')||'time',weatherMode:q.get('weather')||'clear',fixedHour:q.has('h')?+q.get('h'):null});
+if(q.has('dance'))s.demoDance(true);
+addEventListener('mousemove',e=>s.cursor(e.clientX/innerWidth,e.clientY/innerHeight));
+const H={1:6,2:7,3:12,4:17,5:18,6:19,7:20,8:22,9:2};let dance=q.has('dance'),w='clear';
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(H[k]!=null)s.set({fixedHour:H[k]});if(k==='0')s.set({fixedHour:null});
+ if(k==='d'){dance=!dance;s.demoDance(dance)}if(k==='r'){w=w==='rain'?'clear':'rain';s.set({weatherMode:w})}if(k==='s'){w=w==='snow'?'clear':'snow';s.set({weatherMode:w})}
+ if(k==='g')s.goldenBird();if(k==='b')s.set({bloomMode:'demo'});hud()});
+function hud(){document.getElementById('hud').textContent='1-9 hour · 0 real time · D dance · R rain · S snow · G golden bird · B bloom demo'}hud();
+</script></body></html>
